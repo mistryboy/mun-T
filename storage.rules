@@ -1,0 +1,27 @@
+rules_version = '2';
+service firebase.storage {
+  match /b/{bucket}/o {
+    
+    // Profile Pictures
+    // - Read: Any authenticated user.
+    // - Write: Users can only upload and modify their own folder.
+    match /profilePictures/{userId}/{allPaths=**} {
+      allow read: if request.auth != null;
+      allow write: if request.auth != null && request.auth.uid == userId;
+    }
+
+    // Chat Media
+    // - Read: Any authenticated user.
+    // - Write: Restrict writing so users can only upload under their own authenticated UID inside the room folder.
+    match /chatMedia/{roomId}/{userId}/{fileName} {
+      allow read: if request.auth != null;
+      allow write: if request.auth != null && request.auth.uid == userId;
+    }
+
+    // Secure Storage Vault
+    // - Read/Write: Users can only upload and download their own vault files.
+    match /vault/{userId}/{allPaths=**} {
+      allow read, write: if request.auth != null && request.auth.uid == userId;
+    }
+  }
+}
